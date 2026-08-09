@@ -1,0 +1,188 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block extraHead %}
+<!-- Chart.js for the bookings bar chart -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="page-header mb-4">
+  <h1 class="fw-bold"><i class="bi bi-speedometer2 me-2 text-teal"></i>Admin Dashboard</h1>
+  <p class="text-muted">Overview of the entire trekking platform</p>
+</div>
+
+<!-- ── Stat Cards ── -->
+<div class="row g-4 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="stat-card card h-100 border-0 shadow-sm">
+      <div class="card-body d-flex align-items-center gap-3">
+        <div class="stat-icon bg-teal-light text-teal">
+          <i class="bi bi-geo-alt-fill"></i>
+        </div>
+        <div>
+          <div class="stat-value">{{ totalTreks }}</div>
+          <div class="stat-label">Total Treks</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card card h-100 border-0 shadow-sm">
+      <div class="card-body d-flex align-items-center gap-3">
+        <div class="stat-icon bg-blue-light text-blue">
+          <i class="bi bi-people-fill"></i>
+        </div>
+        <div>
+          <div class="stat-value">{{ totalUsers }}</div>
+          <div class="stat-label">Registered Users</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card card h-100 border-0 shadow-sm">
+      <div class="card-body d-flex align-items-center gap-3">
+        <div class="stat-icon bg-orange-light text-orange">
+          <i class="bi bi-person-badge-fill"></i>
+        </div>
+        <div>
+          <div class="stat-value">{{ totalStaff }}</div>
+          <div class="stat-label">Trek Staff
+            {% if pendingStaff > 0 %}
+              <span class="badge bg-warning text-dark ms-1">{{ pendingStaff }} pending</span>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card card h-100 border-0 shadow-sm">
+      <div class="card-body d-flex align-items-center gap-3">
+        <div class="stat-icon bg-green-light text-green">
+          <i class="bi bi-calendar-check-fill"></i>
+        </div>
+        <div>
+          <div class="stat-value">{{ totalBookings }}</div>
+          <div class="stat-label">Total Bookings</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Chart + Recent Bookings ── -->
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-transparent border-0 pb-0 pt-3 px-4">
+        <h6 class="fw-semibold mb-0"><i class="bi bi-bar-chart-fill me-2 text-teal"></i>Active Bookings per Trek</h6>
+      </div>
+      <div class="card-body px-4 pb-4">
+        {% if trekLabels %}
+          <canvas id="bookingsChart" height="220"></canvas>
+        {% else %}
+          <div class="text-center text-muted py-5">
+            <i class="bi bi-bar-chart" style="font-size:3rem; opacity:0.3;"></i>
+            <p class="mt-2">No trek data yet</p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-transparent border-0 pb-0 pt-3 px-4">
+        <h6 class="fw-semibold mb-0"><i class="bi bi-clock-history me-2 text-teal"></i>Recent Bookings</h6>
+      </div>
+      <div class="card-body px-4 pb-4">
+        {% if recentBookings %}
+          <div class="list-group list-group-flush">
+            {% for b in recentBookings %}
+              <div class="list-group-item px-0 py-2 border-0 border-bottom">
+                <div class="d-flex justify-content-between align-items-center">
+                  <div>
+                    <span class="fw-medium">{{ b.trekker.username }}</span>
+                    <span class="text-muted small ms-1">→ {{ b.trek.name }}</span>
+                  </div>
+                  <span class="badge bg-{{ 'success' if b.status=='Booked' else ('secondary' if b.status=='Completed' else 'danger') }}">
+                    {{ b.status }}
+                  </span>
+                </div>
+                <small class="text-muted">{{ b.bookingDate.strftime('%d %b %Y') }}</small>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="text-muted text-center mt-4">No bookings yet.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Quick Actions ── -->
+<div class="row g-3 mt-3">
+  <div class="col-12">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body d-flex flex-wrap gap-2 py-3 px-4">
+        <span class="fw-semibold text-muted me-3 align-self-center">Quick Actions:</span>
+        <a href="{{ url_for('admin.addTrek') }}" class="btn btn-teal btn-sm">
+          <i class="bi bi-plus-circle me-1"></i>Add Trek
+        </a>
+        <a href="{{ url_for('admin.staff') }}" class="btn btn-outline-warning btn-sm">
+          <i class="bi bi-person-check me-1"></i>Manage Staff
+        </a>
+        <a href="{{ url_for('admin.users') }}" class="btn btn-outline-secondary btn-sm">
+          <i class="bi bi-people me-1"></i>Manage Users
+        </a>
+        <a href="{{ url_for('admin.bookings') }}" class="btn btn-outline-info btn-sm">
+          <i class="bi bi-calendar-check me-1"></i>All Bookings
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extraScripts %}
+{% if trekLabels %}
+<script>
+  const ctx = document.getElementById('bookingsChart').getContext('2d');
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: {{ trekLabels | tojson }},
+      datasets: [{
+        label: 'Active Bookings',
+        data: {{ trekBookings | tojson }},
+        backgroundColor: 'rgba(45, 90, 45, 0.8)',
+        borderColor: '#1a3a1a',
+        borderWidth: 2,
+        borderRadius: 0,
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { display: false },
+      },
+      scales: {
+        y: {
+          beginAtZero: true,
+          ticks: { stepSize: 1, font: { family: "'Share Tech Mono'" } },
+          grid: { color: 'rgba(0,0,0,0.08)' }
+        },
+        x: {
+          ticks: { maxRotation: 30, font: { family: "'Share Tech Mono'" } },
+          grid: { display: false }
+        }
+      }
+    }
+  });
+</script>
+{% endif %}
+{% endblock %}
+

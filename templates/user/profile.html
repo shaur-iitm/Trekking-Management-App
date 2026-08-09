@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% block title %}My Profile{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+  <h1 class="fw-bold retro-heading">
+    <i class="bi bi-person-circle me-2"></i>MY PROFILE
+  </h1>
+  <p class="text-muted">Update your personal information</p>
+</div>
+
+<div class="row g-4">
+  <!-- Profile card -->
+  <div class="col-md-4">
+    <div class="card retro-card text-center">
+      <div class="card-body py-5">
+        <div class="retro-avatar mb-3">
+          {{ current_user.username[0].upper() }}
+        </div>
+        <h5 class="fw-bold retro-card-title">{{ current_user.fullName or current_user.username }}</h5>
+        <p class="retro-dim small mb-2">{{ current_user.email }}</p>
+        <span class="retro-status-badge status-open">{{ current_user.role.upper() }}</span>
+        <div class="retro-divider my-3"></div>
+        <small class="retro-dim">
+          Member since {{ current_user.createdAt.strftime('%b %Y') }}
+        </small>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit form -->
+  <div class="col-md-8">
+    <div class="card retro-card">
+      <div class="card-body p-4">
+        <h5 class="retro-section-title mb-4">EDIT PROFILE</h5>
+        <form method="POST" action="{{ url_for('user.profile') }}">
+          <div class="mb-3">
+            <label class="form-label retro-label">FULL NAME</label>
+            <input type="text" class="form-control retro-input" name="fullName"
+                   value="{{ current_user.fullName or '' }}" />
+          </div>
+          <div class="mb-3">
+            <label class="form-label retro-label">CONTACT NUMBER</label>
+            <input type="text" class="form-control retro-input" name="contact"
+                   value="{{ current_user.contact or '' }}" placeholder="+91 XXXXXXXXXX" />
+          </div>
+          <div class="retro-divider my-3"></div>
+          <h6 class="retro-label mb-3">CHANGE PASSWORD (leave blank to keep current)</h6>
+          <div class="mb-3">
+            <label class="form-label retro-label">NEW PASSWORD</label>
+            <input type="password" class="form-control retro-input" name="newPassword"
+                   placeholder="Enter new password" minlength="6" />
+          </div>
+          <button type="submit" class="btn btn-retro-primary w-100 mt-2">
+            <i class="bi bi-save me-2"></i>SAVE CHANGES
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

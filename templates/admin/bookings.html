@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block title %}All Bookings{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+  <h1 class="fw-bold"><i class="bi bi-calendar-check me-2 text-teal"></i>All Bookings</h1>
+  <p class="text-muted">Complete booking history across all treks</p>
+</div>
+
+<div class="card border-0 shadow-sm">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-dark">
+          <tr>
+            <th>#</th>
+            <th>User</th>
+            <th>Trek</th>
+            <th>Booking Date</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for b in bookings %}
+          <tr>
+            <td class="text-muted small">{{ b.id }}</td>
+            <td>
+              <span class="fw-medium">{{ b.trekker.username }}</span>
+              <span class="text-muted small d-block">{{ b.trekker.email }}</span>
+            </td>
+            <td>
+              <span class="fw-medium">{{ b.trek.name }}</span>
+              <span class="text-muted small d-block">{{ b.trek.location }}</span>
+            </td>
+            <td class="small">{{ b.bookingDate.strftime('%d %b %Y, %H:%M') }}</td>
+            <td>
+              <span class="badge bg-{{
+                'success' if b.status=='Booked'
+                else ('secondary' if b.status=='Completed'
+                else 'danger') }}">
+                {{ b.status }}
+              </span>
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="5" class="text-center py-5 text-muted">No bookings yet.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

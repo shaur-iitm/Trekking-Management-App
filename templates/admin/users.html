@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% block title %}User Management{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+  <h1 class="fw-bold"><i class="bi bi-people me-2 text-teal"></i>User Management</h1>
+  <p class="text-muted">View and manage all registered trekkers</p>
+</div>
+
+<form class="mb-4" method="GET" action="{{ url_for('admin.users') }}">
+  <div class="input-group" style="max-width:400px;">
+    <span class="input-group-text"><i class="bi bi-search"></i></span>
+    <input type="text" class="form-control" name="q" value="{{ q }}"
+           placeholder="Search by name or username…" />
+    <button class="btn btn-outline-secondary" type="submit">Search</button>
+    {% if q %}<a href="{{ url_for('admin.users') }}" class="btn btn-outline-danger">Clear</a>{% endif %}
+  </div>
+</form>
+
+<div class="card border-0 shadow-sm">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-dark">
+          <tr>
+            <th>#</th>
+            <th>Username</th>
+            <th>Full Name</th>
+            <th>Email</th>
+            <th>Contact</th>
+            <th>Bookings</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for u in users %}
+          <tr class="{{ 'table-danger' if u.isBlacklisted else '' }}">
+            <td class="text-muted small">{{ u.id }}</td>
+            <td class="fw-medium">{{ u.username }}</td>
+            <td>{{ u.fullName or '—' }}</td>
+            <td class="small">{{ u.email }}</td>
+            <td class="small">{{ u.contact or '—' }}</td>
+            <td>
+              <span class="badge bg-info text-dark">
+                {{ u.bookings | selectattr('status','equalto','Booked') | list | length }} active
+              </span>
+            </td>
+            <td>
+              {% if u.isBlacklisted %}
+                <span class="badge bg-danger">Blacklisted</span>
+              {% else %}
+                <span class="badge bg-success">Active</span>
+              {% endif %}
+            </td>
+            <td>
+              <form method="POST"
+                    action="{{ url_for('admin.blacklistUser', userId=u.id) }}">
+                <button class="btn btn-sm {{ 'btn-outline-success' if u.isBlacklisted else 'btn-outline-danger' }}"
+                        type="submit">
+                  <i class="bi bi-{{ 'unlock' if u.isBlacklisted else 'ban' }}"></i>
+                  {{ 'Unblock' if u.isBlacklisted else 'Blacklist' }}
+                </button>
+              </form>
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="8" class="text-center py-5 text-muted">No users found.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

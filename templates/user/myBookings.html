@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% block title %}My Bookings{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+  <h1 class="fw-bold retro-heading">
+    <i class="bi bi-bookmark-check me-2"></i>MY BOOKING HISTORY
+  </h1>
+  <p class="text-muted">Full trekking record — bookings are never deleted</p>
+</div>
+
+{% if bookings %}
+<div class="card retro-card">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table retro-table align-middle mb-0">
+        <thead>
+          <tr>
+            <th>BOOKING #</th>
+            <th>TREK</th>
+            <th>LOCATION</th>
+            <th>DATE BOOKED</th>
+            <th>TREK STATUS</th>
+            <th>MY STATUS</th>
+            <th>ACTION</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for b in bookings %}
+          <tr>
+            <td class="retro-dim">TRK-{{ '%04d' % b.id }}</td>
+            <td>
+              <a href="{{ url_for('user.trekDetail', trekId=b.trek.id) }}"
+                 class="retro-link">{{ b.trek.name }}</a>
+            </td>
+            <td class="retro-dim"><i class="bi bi-pin-map me-1"></i>{{ b.trek.location }}</td>
+            <td class="retro-dim small">{{ b.bookingDate.strftime('%d %b %Y') }}</td>
+            <td>
+              <span class="retro-status-badge status-{{ b.trek.status.lower() }}">
+                {{ b.trek.status }}
+              </span>
+            </td>
+            <td>
+              <span class="retro-status-badge status-{{ b.status.lower() }}">
+                {{ b.status }}
+              </span>
+            </td>
+            <td>
+              {% if b.status == 'Booked' %}
+                <form method="POST"
+                      action="{{ url_for('user.cancelBooking', bookingId=b.id) }}"
+                      onsubmit="return confirm('Cancel booking for {{ b.trek.name }}?');">
+                  <button class="btn btn-retro-danger btn-sm" type="submit">CANCEL</button>
+                </form>
+              {% else %}
+                <span class="retro-dim small">—</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% else %}
+<div class="retro-empty text-center py-5">
+  <div class="retro-empty-icon">[ NO BOOKINGS YET ]</div>
+  <p class="retro-dim mt-2">Start exploring treks to make your first booking.</p>
+  <a href="{{ url_for('user.dashboard') }}" class="btn btn-retro-primary mt-3">
+    → EXPLORE TREKS
+  </a>
+</div>
+{% endif %}
+{% endblock %}

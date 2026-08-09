@@ -1,0 +1,121 @@
+{% extends 'base.html' %}
+{% block title %}Manage Treks{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h1 class="fw-bold mb-1"><i class="bi bi-geo-alt me-2 text-teal"></i>Trek Management</h1>
+    <p class="text-muted mb-0">Create, edit, assign and manage all treks</p>
+  </div>
+  <a href="{{ url_for('admin.addTrek') }}" class="btn btn-teal">
+    <i class="bi bi-plus-circle me-2"></i>Add Trek
+  </a>
+</div>
+
+<!-- Search -->
+<form class="mb-4" method="GET" action="{{ url_for('admin.treks') }}">
+  <div class="input-group" style="max-width:400px;">
+    <span class="input-group-text"><i class="bi bi-search"></i></span>
+    <input type="text" class="form-control" name="q" value="{{ q }}"
+           placeholder="Search by name or location…" />
+    <button class="btn btn-outline-secondary" type="submit">Search</button>
+    {% if q %}<a href="{{ url_for('admin.treks') }}" class="btn btn-outline-danger">Clear</a>{% endif %}
+  </div>
+</form>
+
+<div class="card border-0 shadow-sm">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-dark">
+          <tr>
+            <th>#</th>
+            <th>Trek Name</th>
+            <th>Location</th>
+            <th>Difficulty</th>
+            <th>Duration</th>
+            <th>Slots</th>
+            <th>Status</th>
+            <th>Staff</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for trek in treks %}
+          <tr>
+            <td class="text-muted small">{{ trek.id }}</td>
+            <td class="fw-medium">{{ trek.name }}</td>
+            <td><i class="bi bi-pin-map me-1 text-muted"></i>{{ trek.location }}</td>
+            <td>
+              <span class="badge diff-{{ trek.difficulty.lower() }}">{{ trek.difficulty }}</span>
+            </td>
+            <td>{{ trek.durationDays }}d</td>
+            <td>
+              <span class="fw-medium">{{ trek.availSlots }}</span>
+              <span class="text-muted">/{{ trek.totalSlots }}</span>
+            </td>
+            <td>
+              <span class="badge status-{{ trek.status.lower() }}">{{ trek.status }}</span>
+            </td>
+            <td>
+              {% if trek.staffMember %}
+                {{ trek.staffMember.fullName or trek.staffMember.username }}
+              {% else %}
+                <span class="text-muted fst-italic">Unassigned</span>
+              {% endif %}
+            </td>
+            <td>
+              <div class="d-flex gap-1 flex-wrap">
+                <a href="{{ url_for('admin.editTrek', trekId=trek.id) }}"
+                   class="btn btn-sm btn-outline-primary">
+                  <i class="bi bi-pencil"></i>
+                </a>
+                <!-- Assign staff inline -->
+                <button class="btn btn-sm btn-outline-secondary" type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#assign-{{ trek.id }}">
+                  <i class="bi bi-person-check"></i>
+                </button>
+                <!-- Delete -->
+                <form method="POST"
+                      action="{{ url_for('admin.deleteTrek', trekId=trek.id) }}"
+                      onsubmit="return confirm('Delete trek {{ trek.name }}?');">
+                  <button class="btn btn-sm btn-outline-danger" type="submit">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </form>
+              </div>
+
+              <!-- Inline assign staff panel -->
+              <div class="collapse mt-2" id="assign-{{ trek.id }}">
+                <form method="POST"
+                      action="{{ url_for('admin.assignStaff', trekId=trek.id) }}"
+                      class="d-flex gap-1">
+                  <select name="staffId" class="form-select form-select-sm" style="min-width:130px;">
+                    <option value="">— Unassign —</option>
+                    {% for s in staffList %}
+                      <option value="{{ s.id }}"
+                        {{ 'selected' if trek.staffId == s.id }}>
+                        {{ s.fullName or s.username }}
+                      </option>
+                    {% endfor %}
+                  </select>
+                  <button class="btn btn-sm btn-teal" type="submit">Save</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="9" class="text-center py-5 text-muted">
+              <i class="bi bi-geo-alt" style="font-size:2rem; opacity:0.3;"></i>
+              <p class="mt-2">No treks found.</p>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+{% block title %}Staff Management{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+  <h1 class="fw-bold"><i class="bi bi-person-badge me-2 text-teal"></i>Staff Management</h1>
+  <p class="text-muted">Approve, blacklist, or review all trek staff registrations</p>
+</div>
+
+<!-- Search -->
+<form class="mb-4" method="GET" action="{{ url_for('admin.staff') }}">
+  <div class="input-group" style="max-width:400px;">
+    <span class="input-group-text"><i class="bi bi-search"></i></span>
+    <input type="text" class="form-control" name="q" value="{{ q }}"
+           placeholder="Search by name or username…" />
+    <button class="btn btn-outline-secondary" type="submit">Search</button>
+    {% if q %}<a href="{{ url_for('admin.staff') }}" class="btn btn-outline-danger">Clear</a>{% endif %}
+  </div>
+</form>
+
+<div class="card border-0 shadow-sm">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-dark">
+          <tr>
+            <th>#</th>
+            <th>Username</th>
+            <th>Full Name</th>
+            <th>Email</th>
+            <th>Contact</th>
+            <th>Approval</th>
+            <th>Blacklisted</th>
+            <th>Assigned Trek</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in staffList %}
+          <tr class="{{ 'table-danger' if s.isBlacklisted else ('table-warning' if not s.isApproved else '') }}">
+            <td class="text-muted small">{{ s.id }}</td>
+            <td class="fw-medium">{{ s.username }}</td>
+            <td>{{ s.fullName or '—' }}</td>
+            <td class="small">{{ s.email }}</td>
+            <td class="small">{{ s.contact or '—' }}</td>
+            <td>
+              {% if s.isApproved %}
+                <span class="badge bg-success">Approved</span>
+              {% else %}
+                <span class="badge bg-warning text-dark">Pending</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if s.isBlacklisted %}
+                <span class="badge bg-danger">Blacklisted</span>
+              {% else %}
+                <span class="badge bg-secondary">Active</span>
+              {% endif %}
+            </td>
+            <td>
+              {% set assigned = s.myTreks %}
+              {% if assigned %}
+                {% for t in assigned %}<span class="badge bg-teal me-1">{{ t.name }}</span>{% endfor %}
+              {% else %}
+                <span class="text-muted fst-italic">None</span>
+              {% endif %}
+            </td>
+            <td>
+              <div class="d-flex gap-1">
+                {% if not s.isApproved %}
+                <form method="POST"
+                      action="{{ url_for('admin.approveStaff', userId=s.id) }}">
+                  <button class="btn btn-sm btn-success" type="submit" title="Approve">
+                    <i class="bi bi-check-lg"></i> Approve
+                  </button>
+                </form>
+                {% endif %}
+                <form method="POST"
+                      action="{{ url_for('admin.blacklistStaff', userId=s.id) }}">
+                  <button class="btn btn-sm {{ 'btn-outline-success' if s.isBlacklisted else 'btn-outline-danger' }}"
+                          type="submit">
+                    <i class="bi bi-{{ 'unlock' if s.isBlacklisted else 'ban' }}"></i>
+                    {{ 'Unblock' if s.isBlacklisted else 'Blacklist' }}
+                  </button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="9" class="text-center py-5 text-muted">
+              No staff members found.
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

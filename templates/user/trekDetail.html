@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+{% block title %}{{ trek.name }}{% endblock %}
+
+{% block content %}
+<a href="{{ url_for('user.dashboard') }}" class="btn btn-retro-outline btn-sm mb-4">
+  ← BACK TO TREKS
+</a>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card retro-card h-100">
+      <div class="retro-trek-header diff-stripe-{{ trek.difficulty.lower() }}">
+        <span class="retro-diff-label">{{ trek.difficulty.upper() }}</span>
+        <span class="retro-status-badge status-{{ trek.status.lower() }} ms-2">{{ trek.status }}</span>
+      </div>
+      <div class="card-body p-4">
+        <h2 class="fw-bold retro-heading mb-1">{{ trek.name }}</h2>
+        <p class="retro-card-location mb-3">
+          <i class="bi bi-pin-map me-1"></i>{{ trek.location }}
+        </p>
+        <p class="retro-body-text">{{ trek.description or 'A thrilling trekking experience awaits you.' }}</p>
+
+        <div class="retro-divider my-3"></div>
+
+        <div class="row g-3">
+          <div class="col-6">
+            <div class="retro-detail-item">
+              <span class="retro-detail-label">DURATION</span>
+              <span class="retro-detail-val">{{ trek.durationDays }} DAYS</span>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="retro-detail-item">
+              <span class="retro-detail-label">SLOTS LEFT</span>
+              <span class="retro-detail-val text-neon-green">{{ trek.availSlots }}</span>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="retro-detail-item">
+              <span class="retro-detail-label">START DATE</span>
+              <span class="retro-detail-val">
+                {{ trek.startDate.strftime('%d %b %Y') if trek.startDate else 'TBD' }}
+              </span>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="retro-detail-item">
+              <span class="retro-detail-label">END DATE</span>
+              <span class="retro-detail-val">
+                {{ trek.endDate.strftime('%d %b %Y') if trek.endDate else 'TBD' }}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="card retro-card">
+      <div class="card-body p-4">
+        <h5 class="retro-section-title mb-4">BOOKING TERMINAL</h5>
+
+        {% if trek.status == 'Open' %}
+          {% if alreadyBooked %}
+            <div class="retro-alert retro-alert-success mb-3">
+              <i class="bi bi-check-circle me-2"></i>YOU HAVE ALREADY BOOKED THIS TREK
+            </div>
+            <form method="POST" action="{{ url_for('user.cancelBooking', bookingId=alreadyBooked.id) }}"
+                  onsubmit="return confirm('Cancel this booking?');">
+              <button class="btn btn-retro-danger w-100" type="submit">
+                <i class="bi bi-x-circle me-1"></i>CANCEL BOOKING
+              </button>
+            </form>
+          {% elif trek.availSlots <= 0 %}
+            <div class="retro-alert retro-alert-danger mb-3">
+              <i class="bi bi-exclamation-triangle me-2"></i>NO SLOTS REMAINING — FULLY BOOKED
+            </div>
+          {% else %}
+            <div class="retro-alert retro-alert-info mb-3">
+              STATUS: OPEN FOR BOOKING<br>
+              SLOTS AVAILABLE: {{ trek.availSlots }}
+            </div>
+            <form method="POST" action="{{ url_for('user.bookTrek', trekId=trek.id) }}"
+                  onsubmit="return confirm('Confirm booking for {{ trek.name }}?');">
+              <button class="btn btn-retro-primary w-100 py-2" type="submit">
+                <i class="bi bi-bookmark-plus me-2"></i>CONFIRM BOOKING
+              </button>
+            </form>
+          {% endif %}
+        {% else %}
+          <div class="retro-alert retro-alert-danger mb-3">
+            BOOKING UNAVAILABLE — STATUS: {{ trek.status.upper() }}
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

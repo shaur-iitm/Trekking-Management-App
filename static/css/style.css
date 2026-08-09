@@ -1,0 +1,893 @@
+/* ═══════════════════════════════════════════════════════════════
+   TREKMANAGER — PIXEL ART RETRO RPG THEME
+   Inspired by: Pixel Mountain Forest Trail
+   Style: Classic SNES / pixel-art RPG adventure game
+   Palette: Forest Green, Stone Grey, Cream, Sky Blue, Earth Brown
+   ═══════════════════════════════════════════════════════════════ */
+
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&family=Share+Tech+Mono&display=swap');
+
+/* ── CSS Variables ──────────────────────────────────────────── */
+:root {
+  /* Pixel Art Palette */
+  --forest-dark:    #1a3a1a;
+  --forest-mid:     #2d5a2d;
+  --forest-light:   #4a8c4a;
+  --stone-dark:     #4a4a4a;
+  --stone-mid:      #7a7a7a;
+  --stone-light:    #b0b0b0;
+  --sky-blue:       #5ba3d0;
+  --sky-light:      #a8d4f0;
+  --cream:          #f5f0e8;
+  --cream-dark:     #e8e0cc;
+  --earth:          #8B6914;
+  --earth-light:    #c49a3c;
+  --snow:           #e8f4f8;
+  --bark-brown:     #6b3a2a;
+  --grass-bright:   #5cb85c;
+
+  /* UI Colors */
+  --pixel-border:   #1a3a1a;
+  --pixel-shadow:   4px 4px 0px #1a3a1a;
+  --pixel-shadow-sm:2px 2px 0px #1a3a1a;
+  --window-bg:      rgba(245, 240, 232, 0.95);
+  --window-header:  #2d5a2d;
+  --accent-green:   #3d8b3d;
+  --accent-blue:    #2a6496;
+  --danger-red:     #a02020;
+  --warn-yellow:    #c49a3c;
+  --success-green:  #2d6a2d;
+
+  /* Fonts */
+  --font-title:     'Press Start 2P', cursive;
+  --font-ui:        'VT323', monospace;
+  --font-body:      'Share Tech Mono', monospace;
+}
+
+/* ── Body & Background ──────────────────────────────────────── */
+body {
+  font-family: var(--font-body);
+  font-size: 0.92rem;
+  background-color: var(--sky-blue);
+  background-image:
+    url('../images/bg_pixel_trail.png');
+  background-size: cover;
+  background-position: center top;
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+  color: var(--forest-dark);
+  min-height: 100vh;
+  margin: 0;
+  padding-bottom: 90px;
+  /* Pixel-art rendering */
+  image-rendering: pixelated;
+}
+
+/* Semi-transparent overlay so text stays readable */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 35, 15, 0.25);
+  pointer-events: none;
+  z-index: 0;
+}
+
+body > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Pixel scanline effect (subtle) */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 3px,
+    rgba(0, 0, 0, 0.04) 3px,
+    rgba(0, 0, 0, 0.04) 4px
+  );
+  pointer-events: none;
+  z-index: 9999;
+}
+
+/* ── Navbar — Classic Game Menu Bar ─────────────────────────── */
+.bg-dark-teal {
+  background: var(--forest-dark) !important;
+  border-bottom: 4px solid var(--earth-light) !important;
+  box-shadow: 0 4px 0px var(--forest-mid);
+  padding: 0 16px !important;
+  min-height: 40px;
+}
+
+.navbar-brand {
+  font-family: var(--font-title) !important;
+  color: var(--earth-light) !important;
+  font-size: 0.72rem !important;
+  letter-spacing: 1px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-shadow: 2px 2px 0px var(--forest-dark);
+}
+
+.navbar-brand i {
+  color: var(--grass-bright);
+  filter: drop-shadow(1px 1px 0px var(--forest-dark));
+}
+
+.navbar-dark .navbar-nav .nav-link {
+  font-family: var(--font-ui);
+  font-size: 1.1rem;
+  color: var(--cream) !important;
+  letter-spacing: 1px;
+  padding: 6px 12px !important;
+  transition: color 0.1s, background 0.1s;
+}
+
+.navbar-dark .navbar-nav .nav-link:hover,
+.navbar-dark .navbar-nav .nav-link.active {
+  background: var(--forest-mid);
+  color: var(--earth-light) !important;
+  outline: 2px solid var(--earth-light);
+}
+
+/* User dropdown toggle */
+.navbar-dark .navbar-nav .dropdown-toggle {
+  font-family: var(--font-ui);
+  font-size: 1rem;
+  color: var(--cream) !important;
+}
+
+.dropdown-menu {
+  background: var(--forest-dark) !important;
+  border: 3px solid var(--earth-light) !important;
+  border-radius: 0 !important;
+  box-shadow: var(--pixel-shadow) !important;
+}
+
+.dropdown-item {
+  font-family: var(--font-ui);
+  font-size: 1rem;
+  color: var(--cream) !important;
+  letter-spacing: 0.5px;
+}
+
+.dropdown-item:hover {
+  background: var(--forest-mid) !important;
+  color: var(--earth-light) !important;
+}
+
+.dropdown-divider {
+  border-color: var(--forest-mid) !important;
+}
+
+/* Role badges */
+.role-badge-admin, .role-badge-staff, .role-badge-user {
+  font-family: var(--font-ui);
+  font-size: 0.85rem;
+  background: var(--earth-light);
+  color: var(--forest-dark);
+  padding: 1px 6px;
+  border: 2px solid var(--forest-dark);
+  margin-left: 6px;
+  border-radius: 0;
+}
+
+.role-badge-admin { background: var(--earth-light); }
+.role-badge-staff { background: var(--sky-light); color: var(--stone-dark); }
+.role-badge-user  { background: var(--cream); color: var(--forest-dark); }
+
+/* Avatar */
+.avatar-sm {
+  width: 22px; height: 22px;
+  background: var(--earth-light);
+  color: var(--forest-dark);
+  border: 2px solid var(--forest-dark);
+  border-radius: 0;
+  font-family: var(--font-title);
+  font-size: 0.55rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+}
+
+/* ── Pixel Window / Cards ─────────────────────────────────── */
+.card, .retro-card, .retro-trek-card {
+  background: var(--window-bg) !important;
+  border: 3px solid var(--pixel-border) !important;
+  border-radius: 0 !important;
+  box-shadow: var(--pixel-shadow) !important;
+  margin-bottom: 20px;
+  overflow: hidden;
+}
+
+/* Card hover lift */
+.card:hover, .retro-trek-card:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 5px 5px 0px var(--pixel-border) !important;
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+
+/* Window title bar — forest green RPG style */
+.card-header, .retro-trek-header {
+  background: var(--window-header) !important;
+  border-bottom: 3px solid var(--pixel-border) !important;
+  padding: 6px 12px !important;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  /* Pixel stripe pattern on header */
+  background-image: repeating-linear-gradient(
+    90deg,
+    transparent,
+    transparent 6px,
+    rgba(0,0,0,0.08) 6px,
+    rgba(0,0,0,0.08) 8px
+  ) !important;
+}
+
+.card-header::before, .retro-trek-header::before {
+  content: "⛰";
+  font-size: 0.9rem;
+  line-height: 1;
+}
+
+.card-header h1, .card-header h2, .card-header h3,
+.card-header h4, .card-header h5, .card-header h6,
+.retro-card-title, .retro-trek-header span {
+  font-family: var(--font-title);
+  font-size: 0.6rem !important;
+  color: var(--cream) !important;
+  letter-spacing: 1px;
+  text-shadow: 1px 1px 0px var(--forest-dark);
+  margin: 0;
+  text-transform: uppercase;
+}
+
+.card-body {
+  color: var(--forest-dark);
+}
+
+/* ── Typography ──────────────────────────────────────────── */
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-title);
+  color: var(--forest-dark);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+h1 { font-size: 1rem; }
+h2 { font-size: 0.9rem; }
+h3 { font-size: 0.8rem; }
+h4, h5, h6 { font-size: 0.72rem; }
+
+.retro-heading {
+  font-family: var(--font-title);
+  font-size: 0.9rem;
+  color: var(--cream);
+  text-shadow: 2px 2px 0px var(--forest-dark);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.retro-label {
+  font-family: var(--font-ui);
+  font-size: 1rem;
+  color: var(--stone-dark);
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 4px;
+}
+
+.retro-section-title {
+  font-family: var(--font-title);
+  font-size: 0.65rem;
+  color: var(--cream);
+  text-shadow: 2px 2px 0px var(--forest-dark);
+  letter-spacing: 1px;
+  border-bottom: 3px solid var(--earth-light);
+  padding-bottom: 6px;
+  margin-bottom: 14px;
+  text-transform: uppercase;
+}
+
+.retro-dim, .text-muted {
+  color: var(--stone-mid) !important;
+  font-family: var(--font-body);
+}
+
+.retro-cursor-blink {
+  color: var(--grass-bright);
+  animation: blink 1s step-end infinite;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0; }
+}
+
+/* ── Buttons — Pixel 3D Bevel Style ──────────────────────── */
+.btn {
+  font-family: var(--font-ui) !important;
+  font-size: 1rem !important;
+  letter-spacing: 0.5px;
+  border-radius: 0 !important;
+  padding: 5px 14px !important;
+  border: 2px solid var(--pixel-border) !important;
+  box-shadow: var(--pixel-shadow-sm);
+  text-transform: uppercase;
+  transition: transform 0.08s, box-shadow 0.08s;
+}
+
+.btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 0px 0px 0px var(--pixel-border) !important;
+}
+
+/* Primary / Teal — Green forest action */
+.btn-teal, .btn-primary, .btn-retro-primary, .btn-outline-primary {
+  background: var(--accent-green) !important;
+  color: var(--cream) !important;
+  border-color: var(--forest-dark) !important;
+}
+
+.btn-teal:hover, .btn-primary:hover, .btn-retro-primary:hover, .btn-outline-primary:hover {
+  background: var(--forest-mid) !important;
+  color: var(--cream) !important;
+}
+
+/* Secondary outline */
+.btn-outline-secondary, .btn-retro-outline {
+  background: var(--cream) !important;
+  color: var(--stone-dark) !important;
+  border-color: var(--stone-dark) !important;
+}
+
+.btn-outline-secondary:hover, .btn-retro-outline:hover {
+  background: var(--cream-dark) !important;
+  color: var(--forest-dark) !important;
+}
+
+/* Danger */
+.btn-danger, .btn-outline-danger, .btn-retro-danger {
+  background: var(--danger-red) !important;
+  color: var(--cream) !important;
+  border-color: var(--forest-dark) !important;
+}
+
+.btn-danger:hover, .btn-outline-danger:hover, .btn-retro-danger:hover {
+  background: #7a1515 !important;
+}
+
+/* Warning */
+.btn-warning, .btn-outline-warning {
+  background: var(--earth-light) !important;
+  color: var(--forest-dark) !important;
+  border-color: var(--pixel-border) !important;
+}
+
+/* Success */
+.btn-success, .btn-outline-success {
+  background: var(--success-green) !important;
+  color: var(--cream) !important;
+  border-color: var(--pixel-border) !important;
+}
+
+/* Info */
+.btn-outline-info, .btn-info {
+  background: var(--accent-blue) !important;
+  color: var(--cream) !important;
+  border-color: var(--pixel-border) !important;
+}
+
+/* Button sm tweak */
+.btn-sm {
+  font-size: 0.85rem !important;
+  padding: 3px 10px !important;
+}
+
+/* ── Tables — Classic RPG Spreadsheet ─────────────────────── */
+.table, .retro-table {
+  font-family: var(--font-body);
+  font-size: 0.88rem;
+  color: var(--forest-dark);
+  border-collapse: collapse;
+  background: var(--cream);
+}
+
+.table thead th, .retro-table thead th {
+  background: var(--forest-dark) !important;
+  border: 2px solid var(--pixel-border) !important;
+  color: var(--cream) !important;
+  font-family: var(--font-ui);
+  font-size: 1rem;
+  letter-spacing: 0.5px;
+  padding: 8px !important;
+  text-transform: uppercase;
+}
+
+.table tbody tr:nth-child(even) {
+  background: var(--cream-dark) !important;
+}
+
+.table tbody tr:hover {
+  background: var(--sky-light) !important;
+}
+
+.table tbody td, .retro-table tbody td {
+  border: 1px solid var(--stone-light) !important;
+  padding: 8px !important;
+  background: transparent !important;
+  color: var(--forest-dark) !important;
+}
+
+.table-responsive {
+  border: 3px solid var(--pixel-border);
+  box-shadow: var(--pixel-shadow);
+}
+
+/* ── Forms ───────────────────────────────────────────────── */
+.form-control, .form-select, .retro-input {
+  font-family: var(--font-body) !important;
+  font-size: 0.9rem !important;
+  background: #fff !important;
+  border: 2px solid var(--stone-dark) !important;
+  border-radius: 0 !important;
+  color: var(--forest-dark) !important;
+  padding: 6px 10px !important;
+  box-shadow: inset 2px 2px 0px rgba(0,0,0,0.08) !important;
+}
+
+.form-control:focus, .form-select:focus, .retro-input:focus {
+  border-color: var(--forest-mid) !important;
+  box-shadow: inset 2px 2px 0px rgba(0,0,0,0.08), 0 0 0 2px rgba(45, 90, 45, 0.25) !important;
+  outline: none;
+}
+
+.form-label, label {
+  font-family: var(--font-ui);
+  font-size: 1rem;
+  color: var(--forest-dark);
+  text-transform: uppercase;
+  font-weight: bold;
+}
+
+.input-group-text {
+  background: var(--cream-dark);
+  border: 2px solid var(--stone-dark);
+  border-radius: 0;
+  font-family: var(--font-body);
+  color: var(--forest-dark);
+}
+
+select option {
+  background: #fff;
+  color: var(--forest-dark);
+}
+
+/* ── Badges ───────────────────────────────────────────────── */
+.badge {
+  font-family: var(--font-ui) !important;
+  font-size: 0.85rem !important;
+  border-radius: 0 !important;
+  border: 2px solid var(--pixel-border) !important;
+  padding: 2px 7px !important;
+  letter-spacing: 0.5px;
+}
+
+/* Difficulty */
+.diff-easy {
+  background: #3a7a2a !important; color: #fff !important;
+}
+.diff-moderate {
+  background: #c49a3c !important; color: var(--forest-dark) !important;
+}
+.diff-hard {
+  background: var(--danger-red) !important; color: #fff !important;
+}
+
+/* Status */
+.status-open, .status-booked, .status-approved {
+  background: #2d6a2d !important; color: #fff !important;
+}
+.status-pending {
+  background: var(--earth-light) !important; color: var(--forest-dark) !important;
+}
+.status-closed, .status-cancelled {
+  background: var(--danger-red) !important; color: #fff !important;
+}
+.status-completed {
+  background: var(--accent-blue) !important; color: #fff !important;
+}
+
+/* Bootstrap status override */
+.bg-success { background: #2d6a2d !important; }
+.bg-danger   { background: var(--danger-red) !important; }
+.bg-warning  { background: var(--earth-light) !important; color: var(--forest-dark) !important; }
+.bg-secondary{ background: var(--stone-mid) !important; }
+
+/* ── Stat Cards ───────────────────────────────────────────── */
+.stat-card {
+  border: 3px solid var(--pixel-border) !important;
+  border-radius: 0 !important;
+  box-shadow: var(--pixel-shadow) !important;
+  background: var(--window-bg) !important;
+}
+
+.stat-icon {
+  width: 40px; height: 40px;
+  border: 2px solid var(--pixel-border);
+  border-radius: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.2rem;
+}
+
+.bg-teal-light   { background: #c8e6c9 !important; }
+.text-teal       { color: var(--forest-mid) !important; }
+.bg-blue-light   { background: #bbdefb !important; }
+.text-blue       { color: var(--accent-blue) !important; }
+.bg-orange-light { background: #ffe0b2 !important; }
+.text-orange     { color: var(--earth) !important; }
+.bg-green-light  { background: #dcedc8 !important; }
+.text-green      { color: var(--success-green) !important; }
+
+.stat-value {
+  font-family: var(--font-title);
+  font-size: 1rem;
+  color: var(--forest-dark);
+  margin-bottom: 2px;
+}
+
+.stat-label {
+  font-family: var(--font-ui);
+  font-size: 0.9rem;
+  color: var(--stone-mid);
+  text-transform: uppercase;
+}
+
+/* Mini stat boxes (trek card stats) */
+.retro-stats-row {
+  display: flex;
+  gap: 6px;
+}
+
+.retro-mini-stat {
+  background: var(--cream-dark);
+  border: 2px solid var(--pixel-border);
+  box-shadow: var(--pixel-shadow-sm);
+  padding: 6px 10px;
+  text-align: center;
+  flex: 1;
+}
+
+.retro-stat-val {
+  font-family: var(--font-title);
+  font-size: 0.65rem;
+  color: var(--forest-dark);
+}
+
+.retro-stat-lbl {
+  font-family: var(--font-ui);
+  font-size: 0.8rem;
+  color: var(--stone-mid);
+  margin-top: 2px;
+}
+
+/* ── Trek card header stripe ──────────────────────────────── */
+.retro-trek-header {
+  padding: 8px 12px !important;
+}
+
+.diff-stripe-easy     { background: #2d6a2d !important; }
+.diff-stripe-moderate { background: #8B6914 !important; }
+.diff-stripe-hard     { background: var(--danger-red) !important; }
+
+.retro-diff-label {
+  font-family: var(--font-title);
+  font-size: 0.55rem;
+  color: #fff;
+  letter-spacing: 1px;
+  text-shadow: 1px 1px 0px rgba(0,0,0,0.5);
+}
+
+.retro-card-title {
+  font-family: var(--font-title) !important;
+  font-size: 0.65rem !important;
+  color: var(--forest-dark) !important;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.retro-card-location {
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  color: var(--stone-dark);
+}
+
+/* ── Progress bar ─────────────────────────────────────────── */
+.progress, .retro-progress-wrap {
+  background: var(--stone-light);
+  border: 2px solid var(--pixel-border);
+  border-radius: 0;
+  height: 12px !important;
+  box-shadow: inset 2px 2px 0px rgba(0,0,0,0.1);
+}
+
+.progress-bar, .retro-progress-bar {
+  background: var(--grass-bright) !important;
+  background-image: repeating-linear-gradient(
+    45deg,
+    transparent,
+    transparent 4px,
+    rgba(255,255,255,0.2) 4px,
+    rgba(255,255,255,0.2) 8px
+  ) !important;
+  transition: width 0.3s;
+}
+
+/* ── Alerts ───────────────────────────────────────────────── */
+.alert, .retro-alert {
+  font-family: var(--font-body);
+  border: 2px solid var(--pixel-border) !important;
+  border-radius: 0 !important;
+  box-shadow: var(--pixel-shadow-sm) !important;
+  color: var(--forest-dark) !important;
+}
+
+.alert-success {
+  background: #d4edda !important;
+  border-color: var(--success-green) !important;
+}
+.alert-danger {
+  background: #f8d7da !important;
+  border-color: var(--danger-red) !important;
+}
+.alert-warning {
+  background: #fff3cd !important;
+  border-color: var(--earth-light) !important;
+}
+.alert-info {
+  background: #d1ecf1 !important;
+  border-color: var(--accent-blue) !important;
+}
+
+.btn-close { filter: invert(20%); }
+
+/* ── Booking preview card ─────────────────────────────────── */
+.retro-booking-preview {
+  background: var(--cream) !important;
+  border: 2px solid var(--pixel-border) !important;
+  border-radius: 0 !important;
+  box-shadow: var(--pixel-shadow-sm) !important;
+}
+
+.retro-status-badge {
+  font-family: var(--font-ui);
+  font-size: 0.85rem;
+  border: 2px solid var(--pixel-border);
+  padding: 1px 6px;
+}
+
+/* ── Empty state ──────────────────────────────────────────── */
+.retro-empty {
+  font-family: var(--font-ui);
+  color: var(--cream);
+  text-shadow: 1px 1px 0px var(--forest-dark);
+}
+
+.retro-empty-icon {
+  font-family: var(--font-title);
+  font-size: 0.8rem;
+  color: var(--cream);
+  text-shadow: 2px 2px 0px var(--forest-dark);
+  margin-bottom: 10px;
+}
+
+/* ── OS Dock Navigation (bottom) ──────────────────────────── */
+.retro-os-dock {
+  position: fixed;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--forest-dark);
+  border: 3px solid var(--earth-light);
+  border-radius: 0;
+  box-shadow: var(--pixel-shadow);
+  padding: 6px 20px;
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  z-index: 1000;
+}
+
+.retro-dock-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-decoration: none;
+  color: var(--cream);
+  font-family: var(--font-ui);
+  font-size: 0.8rem;
+  letter-spacing: 0.5px;
+  transition: color 0.1s, transform 0.1s;
+}
+
+.retro-dock-item:hover {
+  color: var(--earth-light);
+  transform: translateY(-3px);
+}
+
+.retro-dock-icon {
+  font-size: 1.4rem;
+  line-height: 1.2;
+}
+
+/* ── Scrollbars ───────────────────────────────────────────── */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: var(--cream-dark); border-left: 2px solid var(--pixel-border); }
+::-webkit-scrollbar-thumb { background: var(--forest-mid); border: 2px solid var(--pixel-border); }
+::-webkit-scrollbar-thumb:hover { background: var(--forest-dark); }
+
+/* ── Footer ───────────────────────────────────────────────── */
+.footer {
+  background: var(--forest-dark);
+  border-top: 3px solid var(--earth-light);
+  color: var(--cream);
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+/* ── List groups ──────────────────────────────────────────── */
+.list-group-item {
+  background: var(--cream) !important;
+  border-color: var(--stone-light) !important;
+  color: var(--forest-dark) !important;
+  font-family: var(--font-body);
+}
+
+/* ── Chart.js canvas background fix ──────────────────────── */
+canvas {
+  background: transparent !important;
+}
+
+/* ── Navbar toggler ───────────────────────────────────────── */
+.navbar-toggler {
+  border: 2px solid var(--earth-light) !important;
+  border-radius: 0 !important;
+}
+
+.navbar-toggler-icon {
+  filter: invert(1);
+}
+
+/* ── Auth page centering fix ──────────────────────────────── */
+.auth-wrapper {
+  min-height: calc(100vh - 60px);
+}
+
+.auth-card {
+  border: 3px solid var(--pixel-border) !important;
+  border-radius: 0 !important;
+  box-shadow: var(--pixel-shadow) !important;
+  background: var(--window-bg) !important;
+}
+
+/* ── Page header area ─────────────────────────────────────── */
+.page-header {
+  background: rgba(26, 58, 26, 0.88);
+  border: 3px solid var(--earth-light);
+  border-radius: 0;
+  box-shadow: var(--pixel-shadow);
+  padding: 12px 20px;
+  margin-bottom: 20px;
+}
+
+.page-header h1, .page-header p {
+  color: var(--cream) !important;
+  text-shadow: 1px 1px 0px var(--forest-dark);
+}
+
+/* ── Main content area ────────────────────────────────────── */
+main.container-fluid {
+  padding-top: 20px !important;
+}
+
+/* Utility: text colors & retro helpers */
+.text-teal        { color: var(--forest-mid) !important; }
+.text-muted       { color: var(--stone-mid)  !important; }
+.text-neon-green  { color: var(--grass-bright) !important; font-weight: bold; }
+.text-neon-yellow { color: var(--earth-light) !important; font-weight: bold; }
+.fw-medium        { font-weight: 600; }
+.fw-semibold      { font-weight: 700; }
+
+.retro-avatar {
+  width: 64px;
+  height: 64px;
+  background: var(--earth-light);
+  color: var(--forest-dark);
+  border: 3px solid var(--pixel-border);
+  box-shadow: var(--pixel-shadow-sm);
+  font-family: var(--font-title);
+  font-size: 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto;
+}
+
+.retro-divider {
+  border-bottom: 2px solid var(--stone-light);
+  margin: 12px 0;
+}
+
+.retro-body-text {
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  color: var(--forest-dark);
+  line-height: 1.5;
+}
+
+.retro-detail-item {
+  background: var(--cream-dark);
+  border: 2px solid var(--pixel-border);
+  box-shadow: var(--pixel-shadow-sm);
+  padding: 8px 12px;
+  text-align: center;
+}
+
+.retro-detail-label {
+  display: block;
+  font-family: var(--font-ui);
+  font-size: 0.85rem;
+  color: var(--stone-mid);
+}
+
+.retro-detail-val {
+  font-family: var(--font-title);
+  font-size: 0.75rem;
+  color: var(--forest-dark);
+}
+
+.retro-alert-success {
+  background: #d4edda;
+  border: 2px solid var(--success-green);
+  color: #155724;
+  padding: 10px 14px;
+  font-family: var(--font-ui);
+  font-size: 0.95rem;
+}
+
+.retro-alert-danger {
+  background: #f8d7da;
+  border: 2px solid var(--danger-red);
+  color: #721c24;
+  padding: 10px 14px;
+  font-family: var(--font-ui);
+  font-size: 0.95rem;
+}
+
+.retro-alert-info {
+  background: #d1ecf1;
+  border: 2px solid var(--accent-blue);
+  color: #0c5460;
+  padding: 10px 14px;
+  font-family: var(--font-ui);
+  font-size: 0.95rem;
+}
+
+.retro-link {
+  color: var(--forest-mid);
+  font-weight: bold;
+  text-decoration: underline;
+}
+.retro-link:hover {
+  color: var(--forest-dark);
+}
+

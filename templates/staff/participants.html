@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block title %}Participants — {{ trek.name }}{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+  <a href="{{ url_for('staff.trekDetail', trekId=trek.id) }}"
+     class="btn btn-sm btn-outline-secondary">
+    <i class="bi bi-arrow-left me-1"></i>Back to Trek
+  </a>
+</div>
+
+<div class="mb-4">
+  <h1 class="fw-bold">
+    <i class="bi bi-people me-2 text-teal"></i>Participants — {{ trek.name }}
+  </h1>
+  <p class="text-muted">All bookings for this trek</p>
+</div>
+
+<div class="card border-0 shadow-sm">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-dark">
+          <tr>
+            <th>#</th>
+            <th>Trekker</th>
+            <th>Email</th>
+            <th>Contact</th>
+            <th>Booked On</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for b in bookings %}
+          <tr>
+            <td class="text-muted small">{{ b.id }}</td>
+            <td class="fw-medium">{{ b.trekker.fullName or b.trekker.username }}</td>
+            <td class="small">{{ b.trekker.email }}</td>
+            <td class="small">{{ b.trekker.contact or '—' }}</td>
+            <td class="small">{{ b.bookingDate.strftime('%d %b %Y') }}</td>
+            <td>
+              <span class="badge bg-{{
+                'success' if b.status=='Booked'
+                else ('secondary' if b.status=='Completed' else 'danger') }}">
+                {{ b.status }}
+              </span>
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="6" class="text-center py-5 text-muted">No bookings found.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

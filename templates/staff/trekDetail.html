@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+{% block title %}{{ trek.name }} — Manage{% endblock %}
+
+{% block content %}
+<div class="mb-1">
+  <a href="{{ url_for('staff.dashboard') }}" class="btn btn-sm btn-outline-secondary mb-3">
+    <i class="bi bi-arrow-left me-1"></i>Back to Dashboard
+  </a>
+</div>
+
+<div class="row g-4">
+  <!-- Trek info -->
+  <div class="col-lg-5">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body p-4">
+        <div class="d-flex justify-content-between align-items-start mb-3">
+          <h4 class="fw-bold">{{ trek.name }}</h4>
+          <span class="badge status-{{ trek.status.lower() }} fs-6">{{ trek.status }}</span>
+        </div>
+        <p class="text-muted mb-3">{{ trek.description or 'No description provided.' }}</p>
+
+        <ul class="list-unstyled small">
+          <li class="mb-2"><i class="bi bi-pin-map text-teal me-2"></i><strong>Location:</strong> {{ trek.location }}</li>
+          <li class="mb-2"><i class="bi bi-bar-chart text-teal me-2"></i><strong>Difficulty:</strong>
+            <span class="badge diff-{{ trek.difficulty.lower() }}">{{ trek.difficulty }}</span>
+          </li>
+          <li class="mb-2"><i class="bi bi-clock text-teal me-2"></i><strong>Duration:</strong> {{ trek.durationDays }} days</li>
+          <li class="mb-2"><i class="bi bi-calendar text-teal me-2"></i><strong>Start:</strong>
+            {{ trek.startDate.strftime('%d %b %Y') if trek.startDate else 'TBD' }}
+          </li>
+          <li class="mb-2"><i class="bi bi-calendar-check text-teal me-2"></i><strong>End:</strong>
+            {{ trek.endDate.strftime('%d %b %Y') if trek.endDate else 'TBD' }}
+          </li>
+          <li class="mb-2"><i class="bi bi-people text-teal me-2"></i><strong>Slots:</strong>
+            {{ trek.availSlots }} available / {{ trek.totalSlots }} total
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Update form -->
+  <div class="col-lg-7">
+    <!-- Update slots & status -->
+    <div class="card border-0 shadow-sm mb-3">
+      <div class="card-header bg-transparent border-0 pt-4 px-4">
+        <h6 class="fw-semibold"><i class="bi bi-sliders me-2"></i>Update Trek Settings</h6>
+      </div>
+      <div class="card-body px-4 pb-4">
+        <form method="POST" action="{{ url_for('staff.updateTrek', trekId=trek.id) }}">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label for="availSlots" class="form-label fw-medium">Available Slots</label>
+              <input type="number" class="form-control" id="availSlots"
+                     name="availSlots" min="0"
+                     value="{{ trek.availSlots }}" />
+            </div>
+            <div class="col-md-6">
+              <label for="status" class="form-label fw-medium">Status</label>
+              <select class="form-select" id="status" name="status">
+                {% for s in ['Open', 'Closed', 'Completed'] %}
+                  <option value="{{ s }}" {{ 'selected' if trek.status == s }}>{{ s }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-12">
+              <button class="btn btn-teal" type="submit">
+                <i class="bi bi-save me-1"></i>Save Changes
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Quick mark start/complete -->
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-transparent border-0 pt-4 px-4">
+        <h6 class="fw-semibold"><i class="bi bi-flag me-2"></i>Trek Lifecycle</h6>
+      </div>
+      <div class="card-body px-4 pb-4 d-flex gap-3 flex-wrap">
+        <form method="POST" action="{{ url_for('staff.markTrek', trekId=trek.id) }}">
+          <input type="hidden" name="action" value="start" />
+          <button class="btn btn-outline-success" type="submit"
+                  {{ 'disabled' if trek.status in ('Open', 'Completed') }}>
+            <i class="bi bi-play-circle me-1"></i>Mark as Started
+          </button>
+        </form>
+        <form method="POST" action="{{ url_for('staff.markTrek', trekId=trek.id) }}"
+              onsubmit="return confirm('Mark as Completed? All booked participants will be updated.');">
+          <input type="hidden" name="action" value="complete" />
+          <button class="btn btn-outline-secondary" type="submit"
+                  {{ 'disabled' if trek.status == 'Completed' }}>
+            <i class="bi bi-check2-all me-1"></i>Mark as Completed
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Participants preview -->
+    <div class="card border-0 shadow-sm mt-3">
+      <div class="card-header bg-transparent border-0 pt-4 px-4 d-flex justify-content-between">
+        <h6 class="fw-semibold"><i class="bi bi-people me-2"></i>Current Participants</h6>
+        <a href="{{ url_for('staff.participants', trekId=trek.id) }}"
+           class="btn btn-sm btn-outline-teal">View All</a>
+      </div>
+      <div class="card-body px-4 pb-4">
+        {% if participants %}
+          <div class="list-group list-group-flush">
+            {% for b in participants[:5] %}
+            <div class="list-group-item px-0 py-2 border-0 border-bottom d-flex justify-content-between">
+              <span>{{ b.trekker.fullName or b.trekker.username }}</span>
+              <span class="text-muted small">{{ b.bookingDate.strftime('%d %b') }}</span>
+            </div>
+            {% endfor %}
+            {% if participants | length > 5 %}
+              <div class="text-center mt-2 text-muted small">
+                +{{ participants | length - 5 }} more
+              </div>
+            {% endif %}
+          </div>
+        {% else %}
+          <p class="text-muted mb-0">No confirmed bookings yet.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Edit Trek' if trek else 'Add Trek' }}{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+  <h1 class="fw-bold">
+    <i class="bi bi-{{ 'pencil-square' if trek else 'plus-circle' }} me-2 text-teal"></i>
+    {{ 'Edit Trek' if trek else 'Add New Trek' }}
+  </h1>
+  <p class="text-muted">{{ 'Update trek details below.' if trek else 'Fill in the details for a new trek.' }}</p>
+</div>
+
+<div class="card border-0 shadow-sm" style="max-width:700px;">
+  <div class="card-body p-4">
+    <form method="POST">
+      <div class="row g-3">
+        <div class="col-12">
+          <label for="name" class="form-label fw-medium">Trek Name <span class="text-danger">*</span></label>
+          <input type="text" class="form-control" id="name" name="name"
+                 value="{{ trek.name if trek else '' }}" required />
+        </div>
+
+        <div class="col-md-6">
+          <label for="location" class="form-label fw-medium">Location <span class="text-danger">*</span></label>
+          <input type="text" class="form-control" id="location" name="location"
+                 value="{{ trek.location if trek else '' }}" required />
+        </div>
+
+        <div class="col-md-6">
+          <label for="difficulty" class="form-label fw-medium">Difficulty</label>
+          <select class="form-select" id="difficulty" name="difficulty">
+            {% for d in ['Easy', 'Moderate', 'Hard'] %}
+              <option value="{{ d }}" {{ 'selected' if trek and trek.difficulty == d }}>{{ d }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="col-md-4">
+          <label for="durationDays" class="form-label fw-medium">Duration (days)</label>
+          <input type="number" class="form-control" id="durationDays" name="durationDays"
+                 min="1" value="{{ trek.durationDays if trek else 1 }}" required />
+        </div>
+
+        <div class="col-md-4">
+          <label for="totalSlots" class="form-label fw-medium">Total Slots</label>
+          <input type="number" class="form-control" id="totalSlots" name="totalSlots"
+                 min="1" value="{{ trek.totalSlots if trek else 10 }}" />
+        </div>
+
+        <div class="col-md-4">
+          <label for="availSlots" class="form-label fw-medium">Available Slots</label>
+          <input type="number" class="form-control" id="availSlots" name="availSlots"
+                 min="0" value="{{ trek.availSlots if trek else 10 }}" />
+        </div>
+
+        <div class="col-md-6">
+          <label for="startDate" class="form-label fw-medium">Start Date</label>
+          <input type="date" class="form-control" id="startDate" name="startDate"
+                 value="{{ trek.startDate.isoformat() if trek and trek.startDate else '' }}" />
+        </div>
+
+        <div class="col-md-6">
+          <label for="endDate" class="form-label fw-medium">End Date</label>
+          <input type="date" class="form-control" id="endDate" name="endDate"
+                 value="{{ trek.endDate.isoformat() if trek and trek.endDate else '' }}" />
+        </div>
+
+        {% if trek %}
+        <div class="col-md-6">
+          <label for="status" class="form-label fw-medium">Status</label>
+          <select class="form-select" id="status" name="status">
+            {% for s in ['Pending', 'Approved', 'Open', 'Closed', 'Completed'] %}
+              <option value="{{ s }}" {{ 'selected' if trek.status == s }}>{{ s }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        {% endif %}
+
+        <div class="col-md-6">
+          <label for="staffId" class="form-label fw-medium">Assign Staff</label>
+          <select class="form-select" id="staffId" name="staffId">
+            <option value="">— None —</option>
+            {% for s in staffList %}
+              <option value="{{ s.id }}"
+                {{ 'selected' if trek and trek.staffId == s.id }}>
+                {{ s.fullName or s.username }}
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="col-12">
+          <label for="description" class="form-label fw-medium">Description</label>
+          <textarea class="form-control" id="description" name="description"
+                    rows="3">{{ trek.description if trek else '' }}</textarea>
+        </div>
+
+        <div class="col-12 d-flex gap-2 mt-2">
+          <button type="submit" class="btn btn-teal fw-semibold">
+            <i class="bi bi-check-lg me-1"></i>{{ 'Update Trek' if trek else 'Create Trek' }}
+          </button>
+          <a href="{{ url_for('admin.treks') }}" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
